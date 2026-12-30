@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BreadBox</title>
+<style>
+* { -webkit-box-sizing: border-box; box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #121014; }
+html, body { min-height: 100%; }
+body {
+    background-color: #121014;
+    background-image: linear-gradient(rgba(255, 179, 71, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 179, 71, .045) 1px, transparent 1px);
+    background-size: 36px 36px;
+    color: #f2ede4;
+    font: 17px/1.45 Consolas, "Liberation Mono", Menlo, monospace;
+    overflow-x: hidden;
+}
+a { color: inherit; }
+button { font: inherit; }
+.app { margin: 0 auto; max-width: 1180px; padding: 16px 26px 18px; }
+.bar {
+    -webkit-align-items: center; align-items: center;
+    border: 1px solid #3d3a42;
+    display: -webkit-flex; display: flex;
+    font-size: 14px;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    letter-spacing: .12em;
+    margin-bottom: 20px;
+    padding: 11px 16px;
+    text-transform: uppercase;
+}
+.bar b { color: #ffb347; font-weight: 400; }
+.chip { color: #9c96a8; }
+.chip b { color: #f2ede4; font-weight: 400; }
+.chip-ok::before { color: #ffb347; content: "\25CF "; }
+.chip-warn::before { color: #ff8c5a; content: "\25CF "; }
+.kicker { color: #ffb347; font-size: 14px; letter-spacing: .16em; margin-bottom: 10px; text-transform: uppercase; }
+h1 { font-size: 46px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; margin-bottom: 8px; }
+h1 em { color: #ffb347; font-style: normal; }
+.sub { color: #b1aaba; font-size: 16px; margin-bottom: 18px; max-width: 760px; }
+.panel { border: 1px solid #2c2931; background: #18161c; margin-bottom: 16px; padding: 14px 16px 16px; }
+.panel-title {
+    border-bottom: 1px solid #2c2931;
+    color: #cfc8bd;
+    font-size: 13px;
+    letter-spacing: .14em;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    text-transform: uppercase;
+}
+.panel-title span { color: #716c7c; letter-spacing: .04em; text-transform: none; }
+.cards { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: -5px; }
+.card {
+    background: #1e1b23;
+    border: 1px solid #34313b;
+    cursor: pointer;
+    margin: 5px;
+    min-height: 66px;
+    outline: 0;
+    padding: 12px 16px;
+    text-align: left;
+    width: -webkit-calc(50% - 10px); width: calc(50% - 10px);
+}
+.card:hover { background: #262230; }
+.card:focus { border-color: #ffb347; -webkit-box-shadow: 0 0 0 2px #121014, 0 0 0 4px #ffb347; box-shadow: 0 0 0 2px #121014, 0 0 0 4px #ffb347; }
+.card.on { border-color: #ffb347; background: #2a2318; }
+.card-name { color: #f2ede4; display: block; font-size: 19px; }
+.card-meta { color: #9c96a8; display: block; font-size: 13px; margin-top: 4px; }
+.rows { margin: -4px; }
+.row {
+    -webkit-align-items: center; align-items: center;
+    background: #1e1b23;
+    border: 1px solid #2c2931;
+    cursor: pointer;
+    display: -webkit-flex; display: flex;
+    margin: 4px;
+    min-height: 52px;
+    outline: 0;
+    padding: 9px 14px;
+    text-align: left;
+    width: -webkit-calc(50% - 8px); width: calc(50% - 8px);
+}
+.rows-1 .row { width: -webkit-calc(100% - 8px); width: calc(100% - 8px); }
+.row:hover { background: #262230; }
+.row:focus { border-color: #ffb347; -webkit-box-shadow: 0 0 0 2px #121014, 0 0 0 4px #ffb347; box-shadow: 0 0 0 2px #121014, 0 0 0 4px #ffb347; }
+.row.on { border-color: #ffb347; background: #2a2318; }
+.row-main { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.row-name { color: #f2ede4; display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-meta { color: #8b8595; display: block; font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-tag { color: #ffb347; font-size: 12px; letter-spacing: .08em; margin-left: 12px; white-space: nowrap; }
+.tag-default { border: 1px solid #4a4136; color: #ffb347; font-size: 11px; letter-spacing: .1em; margin-left: 10px; padding: 2px 7px; text-transform: uppercase; }
+.empty { color: #9c96a8; font-size: 14px; padding: 10px 4px; }
+.actions { -webkit-align-items: center; align-items: center; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 14px -5px 2px; }
+.btn {
+    background: #221e29;
+    border: 1px solid #3d3a42;
+    color: #f2ede4;
+    cursor: pointer;
+    margin: 5px;
+    min-height: 58px;
+    outline: 0;
+    padding: 12px 26px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-size: 16px;
+}
+.btn:hover { background: #2c2735; }
+.btn:focus { border-color: #ffb347; -webkit-box-shadow: 0 0 0 2px #121014, 0 0 0 4px #ffb347; box-shadow: 0 0 0 2px #121014, 0 0 0 4px #ffb347; }
+.btn-primary { background: #ffb347; border-color: #ffb347; color: #17130d; font-size: 18px; font-weight: bold; min-width: 300px; }
+.btn-primary:hover { background: #ffc26b; }
+.btn-primary:disabled { background: #4a4136; border-color: #4a4136; color: #17130d; cursor: default; }
+.btn-quiet { border-color: #2c2931; color: #b1aaba; font-size: 13px; min-height: 46px; }
+.note { color: #8b8595; font-size: 13px; margin-top: 12px; }
+.note b { color: #ffb347; font-weight: 400; }
+.statusline {
+    border: 1px solid #3d3a42;
+    color: #ffb347;
+    font-size: 18px;
+    letter-spacing: .04em;
+    margin-bottom: 12px;
+    min-height: 52px;
+    padding: 13px 16px;
+}
+.consolebox {
+    border: 1px solid #2c2931;
+    background: #0d0c10;
+    margin-bottom: 14px;
+    max-height: 430px;
+    overflow-y: scroll;
+    padding: 12px 14px;
+}
+#console { color: #c9c3d4; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+#console span { white-space: pre-wrap; }
+.foot { border-top: 1px solid #2c2931; color: #716c7c; font-size: 12px; letter-spacing: .06em; margin-top: 16px; padding: 12px 2px 2px; text-align: center; }
+.foot b { color: #9c96a8; font-weight: 400; }
+.bb-hide { display: none !important; }
+.banner {
+    border: 1px solid #4a4136;
+    color: #ffb347;
+    font-size: 13px;
+    letter-spacing: .06em;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+}
+.success-title { color: #ffb347; font-size: 34px; margin-bottom: 8px; }
+.success-sub { color: #b1aaba; margin-bottom: 16px; }
+select.bb-select {
+    background: #1e1b23;
+    border: 1px solid #3d3a42;
+    color: #f2ede4;
+    font: inherit;
+    min-height: 46px;
+    padding: 8px 10px;
+    width: 100%;
+}
+.togglerow {
+    -webkit-align-items: center; align-items: center;
+    border-top: 1px solid #2c2931;
+    display: -webkit-flex; display: flex;
+    margin-top: 10px;
+    padding: 9px 2px 0;
+}
+.togglerow label { color: #cfc8bd; font-size: 14px; }
+.togglerow input { margin-right: 10px; }
+@media (max-width: 780px) {
+    .app { padding: 8px 10px 12px; }
+    h1 { font-size: 32px; }
+    .card, .row { width: -webkit-calc(100% - 8px); width: calc(100% - 8px); }
+    .btn-primary { min-width: 0; width: -webkit-calc(100% - 10px); width: calc(100% - 10px); }
+    .consolebox { max-height: 300px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <header class="bar">
+        <span><b>BREADBOX</b> // ps4 multi-firmware host</span>
+        <span class="chip" id="bb-fw-chip">FW <b id="bb-fw-value">--</b></span>
+    </header>
+    <main>
+        <section id="bb-screen-home">
+            <p class="kicker">$ ./breadbox --jailbreak</p>
+            <h1>Pick a <em>HEN</em>, pick a version, run.</h1>
+            <p class="sub" id="bb-home-sub">Select the homebrew enabler to install. Firmware is detected automatically.</p>
+            <div class="banner bb-hide" id="bb-dev-banner">Development mode: no PlayStation 4 browser detected. Pick a firmware below to simulate a console session.</div>
+            <div class="panel bb-hide" id="bb-fw-panel">
+                <div class="panel-title">Firmware <span>manual override</span></div>
+                <select class="bb-select" id="bb-fw-select"></select>
+            </div>
+            <div class="panel">
+                <div class="panel-title">Homebrew Enabler <span>choose one</span></div>
+                <div class="cards" id="bb-hen-cards"></div>
+                <div class="togglerow">
+                    <input type="checkbox" id="bb-opt-retry">
+                    <label for="bb-opt-retry">Auto-retry the exploit up to 3 times on failure</label>
+                </div>
+                <div class="togglerow">
+                    <input type="checkbox" id="bb-opt-reload">
+                    <label for="bb-opt-reload">Reload the browser automatically after a successful jailbreak</label>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-title" id="bb-ver-title">Versions <span>read from the payloads folder</span></div>
+                <div class="rows" id="bb-ver-list"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-title">Exploit Chain <span>default preselected for your firmware</span></div>
+                <div class="rows rows-1" id="bb-chain-list"></div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="bb-run-btn" disabled>Jailbreak</button>
+                <button class="btn" id="bb-extras-btn">Payloads</button>
+                <button class="btn btn-quiet" id="bb-refresh-btn">Refresh list</button>
+                <button class="btn btn-quiet" id="bb-about-btn">About</button>
+            </div>
+            <p class="note" id="bb-home-note"></p>
+        </section>
+        <section id="bb-screen-run" class="bb-hide">
+            <p class="kicker">$ ./breadbox --run</p>
+            <h1 id="bb-run-title">Running</h1>
+            <div class="statusline" id="bb-run-status">Preparing...</div>
+            <div class="consolebox" id="DebugConsole"><pre id="console"></pre></div>
+            <div class="actions">
+                <button class="btn" id="bb-abort-btn">Stop</button>
+                <button class="btn bb-hide" id="bb-retry-btn">Retry</button>
+            </div>
+            <p class="note">If the browser crashes, close it completely, reopen BreadBox and run again. Failed runs are counted below the console.</p>
+        </section>
+        <section id="bb-screen-done" class="bb-hide">
+            <p class="kicker">$ ./breadbox --done</p>
+            <div class="success-title" id="bb-done-title">Jailbreak successful</div>
+            <p class="success-sub" id="bb-done-sub"></p>
+            <div class="actions">
+                <button class="btn btn-primary" id="bb-done-extras-btn">Run payloads</button>
+                <button class="btn" id="bb-done-home-btn">Back to home</button>
+                <button class="btn btn-quiet" id="bb-done-reload-btn">Reload browser</button>
+            </div>
+        </section>
+        <section id="bb-screen-extras" class="bb-hide">
+            <p class="kicker">$ ./breadbox --payloads</p>
+            <h1>Payload <em>tools</em></h1>
+            <p class="sub">Runs after a successful jailbreak. Delivered to the HEN payload loader on the console.</p>
+            <div class="rows" id="bb-extras-list"></div>
+            <div class="actions">
+                <button class="btn" id="bb-extras-back-btn">Back</button>
+            </div>
+        </section>
+        <section id="bb-screen-about" class="bb-hide">
+            <p class="kicker">$ cat about.txt</p>
+            <h1>About <em>BreadBox</em></h1>
+            <div class="panel">
+                <div class="panel-title">Console <span>detected at page load</span></div>
+                <div class="empty" id="bb-about-ua"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-title">Credits <span>the people doing the real work</span></div>
+                <div class="empty" id="bb-about-credits"></div>
+            </div>
+            <div class="actions">
+                <button class="btn" id="bb-about-back-btn">Back</button>
+            </div>
+        </section>
+    </main>
+    <footer class="foot">
+        <b>BreadBox</b> v0.1 by Relic-OfThePast &middot; <span id="bb-foot-stats"></span>
+    </footer>
+</div>
+<div id="bb-shims" class="bb-hide" aria-hidden="true">
+    <div id="state"></div>
+    <div id="out"></div>
+    <div id="ramBox"></div>
+    <div id="msg"></div>
+    <div id="msgs"></div>
+    <div id="bar"></div>
+    <div id="fill"></div>
+    <div id="hdr-st"></div>
+    <button id="b" type="button"></button>
+    <button id="btn-hen" type="button"></button>
+    <pre id="log"></pre>
+    <div id="notify"></div>
+    <div id="msgs2"></div>
+    <div id="cache"></div>
+    <div id="UA"></div>
+    <div id="PS4fw"></div>
+    <span id="autoJbLabel"></span>
+    <input type="checkbox" id="autoJbInput">
+    <button id="jeilbrek" type="button">Jailbreak</button>
+    <button id="reloadBtn" type="button">Reload</button>
+    <form id="kernel-options">
+        <input type="radio" name="chain" id="lapse-exploit" value="lapse">
+        <input type="radio" name="chain" id="netctrl-exploit" value="netctrl">
+    </form>
+</div>
+<script>
+(function () {
+    var FW_UNKNOWN = null;
+    var CHAINS = [
+        { id: "bpf_double_free", impl: "bpfDoubleFree", label: "BPF Double Free", min: 4.50, max: 5.07, isDefault: true, prefMin: 4.50, prefMax: 5.07 },
+        { id: "badhoist", impl: "badhoist", label: "Bad Hoist + 6.7x Kernel", min: 6.70, max: 6.72 },
+        { id: "cssfontface_6xx", impl: "cssfontface6xx", label: "CSSFontFace + Afterglow", min: 6.00, max: 6.72, isDefault: true, prefMin: 6.00, prefMax: 6.72 },
+        { id: "psfree_modular", impl: "psfreeModular", label: "PSFree + Lapse (Modular)", min: 7.00, max: 9.60, isDefault: true, prefMin: 7.00, prefMax: 7.55 },
+        { id: "psfree_bundle", impl: "psfreeBundle", label: "PSFree + Lapse (Bundle)", min: 7.00, max: 9.60, isDefault: true, prefMin: 8.00, prefMax: 9.60 },
+        { id: "cssfontface_lapse", impl: "cssfontface", label: "CSSFontFace + Lapse", min: 7.00, max: 11.02 },
+        { id: "cssfontface_netctrl", impl: "cssfontface", label: "CSSFontFace + NetCtrl", min: 9.00, max: 11.02 },
+        { id: "wobkot_lapse", impl: "wobkot", label: "Wobkot + Lapse", min: 9.00, max: 12.02 },
+        { id: "slopkit_lapse", impl: "slopkitLapse", label: "SlopKit + Lapse", min: 10.00, max: 12.02 },
+        { id: "wobkot_afterglow", impl: "wobkot", label: "Wobkot + Afterglow", min: 9.00, max: 14.02, isDefault: true, prefMin: 10.00, prefMax: 14.02 },
+        { id: "slopkit_netctrl", impl: "slopkitNetctrl", label: "SlopKit + NetCtrl", min: 12.50, max: 13.00 },
+        { id: "relapse", impl: "relapse", label: "SlopKit Relapse", min: 12.50, max: 13.52 },
+        { id: "slopkit_afterglow", impl: "slopkitAfterglow", label: "SlopKit + Afterglow", min: 14.00, max: 14.02 },
+        { id: "blackpool", impl: "blackpool", label: "SlopKit Blackpool", min: 14.04, max: 14.04, isDefault: true, prefMin: 14.04, prefMax: 14.04 },
+        { id: "exlpo", impl: "exlpo", label: "EXLPO", min: 14.05, max: 14.05, isDefault: true, prefMin: 14.05, prefMax: 14.05 }
+    ];
+    var GOLDHEN_VERSIONS = [
+        { key: "GHv2.4b19.3", file: "goldhen_v2.4b19.3.bin" },
+        { key: "GHv2.4b19", file: "goldhen_v2.4b19.bin" },
+        { key: "GHv2.4b18.14", file: "goldhen_v2.4b18.14.bin" },
+        { key: "GHv2.4b18.13", file: "goldhen_v2.4b18.13.bin" },
+        { key: "GHv2.4b18.12", file: "goldhen_v2.4b18.12.bin" },
+        { key: "GHv2.4b18.10", file: "goldhen_v2.4b18.10.bin" }
+    ];
+    var GOLDHEN_DEFAULT = "GHv2.4b19.3";
+    var HENS = {
+        goldhen: { name: "GoldHEN", folder: "payloads/goldhen", meta: "PS4 homebrew enabler by SiSTRo" },
+        nexhen: { name: "nexHEN", folder: "payloads/nexhen", meta: "Open-source HEN for PS4 and PS5 by ItsJokerZz" }
+    };
+    var state = {
+        fw: null,
+        fwString: "",
+        isPS4: false,
+        hen: "goldhen",
+        catalog: { goldhen: [], nexhen: [], extras: [] },
+        selectedVersion: null,
+        chainId: null,
+        busy: false,
+        jbDone: false,
+        runStartedAt: 0,
+        retryCount: 0
+    };
+    var ui = {
+        consoleElement: null,
+        debugConsoleElement: null,
+        exploitState: null
+    };
+    var user = { ip: "127.0.0.1", ps4Fw: "", clearLog: false };
+    var devMode = false;
+    var watchdogTimer = null;
+    window.ui = ui;
+    window.user = user;
+    window.devMode = devMode;
+    function isPS4Console() {
+        return navigator.userAgent.indexOf("PlayStation 4") !== -1;
+    }
+    window.isPS4Console = isPS4Console;
+    function getPs4FwVersion() {
+        var userAgent = navigator.userAgent;
+        if (!isPS4Console()) return null;
+        var match = userAgent.match(/PlayStation 4\/([0-9.]+)/);
+        if (match) return match[1];
+        var start = userAgent.indexOf("5.0 (") + 19;
+        var end = userAgent.indexOf(") Apple");
+        if (start > 18 && end > start) {
+            return userAgent.substring(start, end).replace("layStation 4/", "").trim();
+        }
+        return null;
+    }
+    window.getPs4FwVersion = getPs4FwVersion;
+    function isFirmwareSupported(fw) {
+        var fwNum = parseFloat(fw);
+        if (isNaN(fwNum)) return false;
+        return chainsForFw(fwNum).length > 0;
+    }
+    window.isFirmwareSupported = isFirmwareSupported;
+
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+    }
+    function show(node) { node.className = node.className.replace(/\s*bb-hide/g, ""); }
+    function hide(node) { if (node.className.indexOf("bb-hide") === -1) node.className += " bb-hide"; }
+    var SCREENS = ["bb-screen-home", "bb-screen-run", "bb-screen-done", "bb-screen-extras", "bb-screen-about"];
+    function showScreen(id) {
+        for (var i = 0; i < SCREENS.length; i++) {
+            var node = $(SCREENS[i]);
+            if (SCREENS[i] === id) show(node); else hide(node);
+        }
+        var primary = $(id).querySelector(".btn-primary, .btn");
+        if (primary && id !== "bb-screen-run") try { primary.focus(); } catch (e) {}
+    }
+    function scrollToConsole() {
+        var box = ui.debugConsoleElement;
+        if (box) box.scrollTop = box.scrollHeight;
+    }
+    function log(message, color, consoleEl) {
+        var target = consoleEl || ui.consoleElement;
+        if (typeof message !== "string") {
+            try { message = String(message); } catch (e) { message = "[unprintable]"; }
+        }
+        if (typeof user !== "undefined" && user.clearLog && target) {
+            target.textContent = "";
+            user.clearLog = false;
+        }
+        if (!target) return;
+        var span = document.createElement("span");
+        span.style.whiteSpace = "pre-wrap";
+        span.textContent = message + "\n";
+        if (color) span.style.color = color;
+        target.appendChild(span);
+        scrollToConsole();
+    }
+    window.log = log;
+    function sleep(ms) {
+        ms = ms || 0;
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+    window.sleep = sleep;
+    function getScript(source, isModule) {
+        return new Promise(function (resolve, reject) {
+            var gs = document.createElement("script");
+            gs.src = source;
+            gs.type = isModule ? "module" : "text/javascript";
+            gs.async = false;
+            gs.onload = function () { resolve(); };
+            gs.onerror = function () { reject(new Error("Script load failed: " + source)); };
+            document.body.appendChild(gs);
+        });
+    }
+    window.getScript = getScript;
+    function loadScript(script_js, isModule) {
+        window.script_loaded = 0;
+        return getScript(script_js, isModule).then(function () {
+            return new Promise(function (resolve) {
+                function waitForLoad() {
+                    if (window.script_loaded >= 1) resolve();
+                    else setTimeout(waitForLoad, 50);
+                }
+                waitForLoad();
+            });
+        });
+    }
+    window.loadScript = loadScript;
+    var storage = {
+        getString: function (key, defaultValue) {
+            try {
+                var val = localStorage.getItem(key);
+                if (val === null || val === undefined || val === "") return defaultValue;
+                return String(val);
+            } catch (e) { return defaultValue; }
+        },
+        getBoolean: function (key, defaultValue) {
+            try {
+                var val = localStorage.getItem(key);
+                if (val === null || val === undefined || val === "") return defaultValue;
+                if (val === "true" || val === true || val === 1 || val === "1") return true;
+                if (val === "false" || val === false || val === 0 || val === "0") return false;
+                return defaultValue;
+            } catch (e) { return defaultValue; }
+        },
+        getNumber: function (key, defaultValue) {
+            try {
+                var val = localStorage.getItem(key);
+                if (val === null || val === undefined || val === "") return defaultValue;
+                var num = Number(val);
+                return isNaN(num) ? defaultValue : num;
+            } catch (e) { return defaultValue; }
+        },
+        set: function (key, value) {
+            try {
+                if (value === null || value === undefined) localStorage.removeItem(key);
+                else localStorage.setItem(key, String(value));
+                return true;
+            } catch (e) { return false; }
+        },
+        remove: function (key) {
+            try { localStorage.removeItem(key); return true; } catch (e) { return false; }
+        },
+        session: {
+            getString: function (key, defaultValue) {
+                try {
+                    var val = sessionStorage.getItem(key);
+                    if (val === null || val === undefined || val === "") return defaultValue;
+                    return String(val);
+                } catch (e) { return defaultValue; }
+            },
+            getBoolean: function (key, defaultValue) {
+                try {
+                    var val = sessionStorage.getItem(key);
+                    if (val === null || val === undefined || val === "") return defaultValue;
+                    if (val === "true" || val === true || val === 1 || val === "1") return true;
+                    if (val === "false" || val === false || val === 0 || val === "0") return false;
+                    return defaultValue;
+                } catch (e) { return defaultValue; }
+            },
+            getNumber: function (key, defaultValue) {
+                try {
+                    var val = sessionStorage.getItem(key);
+                    if (val === null || val === undefined || val === "") return defaultValue;
+                    var num = Number(val);
+                    return isNaN(num) ? defaultValue : num;
+                } catch (e) { return defaultValue; }
+            },
+            set: function (key, value) {
+                try {
+                    if (value === null || value === undefined) sessionStorage.removeItem(key);
+                    else sessionStorage.setItem(key, String(value));
+                    return true;
+                } catch (e) { return false; }
+            },
+            remove: function (key) {
+                try { sessionStorage.removeItem(key); return true; } catch (e) { return false; }
+            }
+        }
+    };
+    window.storage = storage;
+    function isPayloadElf(path) {
+        return String(path || "").indexOf(".elf") !== -1;
+    }
+    window.isPayloadElf = isPayloadElf;
+    function getPayloadName(url) {
+        var name = "payload.bin";
+        if (url) {
+            var parts = String(url).split("/");
+            var lastPart = parts[parts.length - 1];
+            if (lastPart) {
+                var cleanName = lastPart.split("?")[0];
+                if (cleanName) name = cleanName;
+            }
+        }
+        return name;
+    }
+    window.getPayloadName = getPayloadName;
+    function getPayload(payloadUrl, onLoadEndCallback) {
+        var req = new XMLHttpRequest();
+        req.open("GET", payloadUrl, true);
+        req.responseType = "arraybuffer";
+        req.timeout = 15000;
+        req.onload = function () { if (onLoadEndCallback) onLoadEndCallback(req); };
+        req.onerror = function () { if (onLoadEndCallback) onLoadEndCallback(req); };
+        req.ontimeout = req.onerror;
+        req.send();
+    }
+    window.getPayload = getPayload;
+    function sendPayloadWithTimeout(url, data, timeoutMs, onResult) {
+        var finished = false;
+        var timer = null;
+        var req = new XMLHttpRequest();
+        function complete(success) {
+            if (finished) return;
+            finished = true;
+            if (timer) clearTimeout(timer);
+            onResult(success, req);
+        }
+        timer = setTimeout(function () { complete(false); }, timeoutMs || 8000);
+        req.onload = function () {
+            if (req.status === 200 || req.status === 202) complete(true);
+            else {
+                log("Loader response: " + req.status + " " + (req.responseText || ""), "red");
+                complete(false);
+            }
+        };
+        req.onerror = function () { complete(false); };
+        try {
+            req.open("POST", url, true);
+            req.send(data);
+        } catch (e) { complete(false); }
+    }
+    window.sendPayloadWithTimeout = sendPayloadWithTimeout;
+    function probeElfLoader() {
+        return new Promise(function (resolve) {
+            var endpoint = "http://" + user.ip + ":9021/";
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", endpoint, true);
+            xhr.timeout = 2000;
+            xhr.onload = function () { resolve(true); };
+            xhr.onerror = function () { resolve(false); };
+            xhr.ontimeout = function () { resolve(false); };
+            try { xhr.send(); } catch (e) { resolve(false); }
+        });
+    }
+    window.probeElfLoader = probeElfLoader;
+    function sendElfToElfldr(url, payloadName, onDone) {
+        var fileName = payloadName || getPayloadName(url);
+        getPayload(url, function (req) {
+            if ((!req || (req.status !== 200 && req.status !== 304)) || !req.response) {
+                if (onDone) onDone(false);
+                return;
+            }
+            var xhr = new XMLHttpRequest();
+            var query = "?pipe=0";
+            xhr.open("POST", "http://" + user.ip + ":9021/" + encodeURIComponent(fileName) + query);
+            xhr.setRequestHeader("Content-Type", "text/plain");
+            xhr.onload = function () { if (onDone) onDone(xhr.status === 200 || xhr.status === 202, xhr.responseText); };
+            xhr.onerror = function () { if (onDone) onDone(false); };
+            var data = (req.response instanceof Uint8Array) ? req.response : new Uint8Array(req.response);
+            try { xhr.send(data); } catch (e) { if (onDone) onDone(false); }
+        });
+    }
+    window.sendElfToElfldr = sendElfToElfldr;
+    function Loadpayloadlocal(PLfile, name, id, needsPayloadLoader, customPort) {
+        var resolvedName = name || getPayloadName(PLfile);
+        var cleanPath = String(PLfile || "").split("?")[0].split("#")[0].toLowerCase();
+        var isElf = cleanPath.indexOf(".elf") !== -1 || (resolvedName && resolvedName.toLowerCase().indexOf(".elf") !== -1);
+        var sendViaBinLoader = function (binPath, onComplete) {
+            getPayload(binPath, function (req) {
+                if (!req || (req.status !== 200 && req.status !== 304) || !req.response) {
+                    onComplete(false);
+                    return;
+                }
+                var targetPort = customPort || 9090;
+                var targetUrl = "http://" + user.ip + ":" + targetPort + "/";
+                sendPayloadWithTimeout(targetUrl, req.response, 5000, function (success) {
+                    onComplete(success);
+                });
+            });
+        };
+        if (isElf && cleanPath.indexOf("linux") === -1 && String(name || "").toLowerCase().indexOf("linux") === -1) {
+            sendElfToElfldr(PLfile, resolvedName, function (ok) {
+                if (ok) return;
+                log("Starting Elf Loader...", "");
+                sendViaBinLoader("includes/payloads/Bins/elfldr.elf", function (bootOk) {
+                    if (!bootOk) {
+                        log("HEN payload loader is not responding. Cannot start the Elf Loader.", "red");
+                        if (id !== "jailbreak") setRunFailed("Elf Loader could not be started");
+                        return;
+                    }
+                    setTimeout(function () {
+                        log("Sending payload to the Elf Loader...");
+                        sendElfToElfldr(PLfile, resolvedName, function (retryOk) {
+                            if (!retryOk && id !== "jailbreak") setRunFailed("Payload delivery to the Elf Loader failed");
+                        });
+                    }, 3000);
+                });
+            });
+        } else {
+            getPayload(PLfile, function (req) {
+                if (req && req.status === 404) {
+                    log("Payload not found: " + PLfile, "red");
+                    if (id !== "jailbreak") setRunFailed("Payload file not found");
+                    return;
+                }
+                if (!req || (req.status !== 200 && req.status !== 304) || !req.response) {
+                    if (id !== "jailbreak") setRunFailed("Payload file could not be loaded");
+                    return;
+                }
+                log("Sending " + resolvedName + " to the payload loader...");
+                var targetPort = customPort || 9090;
+                var targetUrl = "http://" + user.ip + ":" + targetPort + "/";
+                sendPayloadWithTimeout(targetUrl, req.response, 5000, function (success) {
+                    if (success) log("Payload delivered: " + resolvedName, "green");
+                    else if (id !== "jailbreak") setRunFailed("Payload delivery failed");
+                });
+            });
+        }
+    }
+    window.Loadpayloadlocal = Loadpayloadlocal;
+    function updateJbStats(attempt, isSuccess) {
+        if (attempt === 1) storage.set("bb_attempts", storage.getNumber("bb_attempts", 0) + 1);
+        if (isSuccess === 1) storage.set("bb_success", storage.getNumber("bb_success", 0) + 1);
+        if (isSuccess === 0) storage.set("bb_fails", storage.getNumber("bb_fails", 0) + 1);
+        renderStats();
+    }
+    window.updateJbStats = updateJbStats;
+    function renderStats() {
+        var attempts = storage.getNumber("bb_attempts", 0);
+        var success = storage.getNumber("bb_success", 0);
+        var fails = storage.getNumber("bb_fails", 0);
+        $("bb-foot-stats").textContent = "runs " + attempts + " \u00b7 success " + success + " \u00b7 failed " + fails;
+    }
+    function jailbreakSuccess(statusMessage) {
+        if (state.jbDone) return;
+        state.jbDone = true;
+        stopWatchdog();
+        storage.session.remove("autoJbRetry");
+        storage.session.set("bb_jb_done", "1");
+        updateJbStats(0, 1);
+        var henName = HENS[state.hen].name;
+        var label = versionLabel(state.selectedVersion);
+        $("bb-done-title").textContent = henName + " is loaded";
+        $("bb-done-sub").textContent = (statusMessage ? statusMessage + " " : "") + henName + (label ? " (" + label + ")" : "") + " is active on firmware " + state.fwString + ". Homebrew is available right away; the HEN stays installed until the console is shut down.";
+        setRunStatus("Success: " + henName + " loaded");
+        log("=== BreadBox: " + henName + " loaded successfully ===", "green");
+        var reloadAfter = $("bb-opt-reload").checked;
+        if (reloadAfter) {
+            setTimeout(function () { window.location.reload(); }, 5000);
+        } else {
+            showScreen("bb-screen-done");
+        }
+    }
+    window.jailbreakSuccess = jailbreakSuccess;
+    function setRunStatus(text) {
+        $("bb-run-status").textContent = text;
+        $("state").textContent = text;
+    }
+    function setRunFailed(reason) {
+        if (state.jbDone) return;
+        state.busy = false;
+        updateJbStats(0, 0);
+        setRunStatus("Failed: " + reason);
+        log("=== " + reason + " ===", "red");
+        $("bb-retry-btn").className = "btn";
+        var autoRetry = $("bb-opt-retry").checked;
+        if (autoRetry && state.retryCount < 3) {
+            state.retryCount++;
+            storage.session.set("bb_retry", String(state.retryCount));
+            storage.session.set("bb_retry_pending", "1");
+            log("Auto-retry " + state.retryCount + " of 3 in 3 seconds...", "orange");
+            setTimeout(function () { window.location.reload(); }, 3000);
+        }
+    }
+    window.setRunFailed = setRunFailed;
+    function detectFirmware() {
+        var userAgent = navigator.userAgent;
+        state.isPS4 = userAgent.indexOf("PlayStation 4") !== -1 && userAgent.indexOf("PlayStation 5") === -1;
+        var match = userAgent.match(/PlayStation 4\/([0-9.]+)/);
+        if (match) return match[1];
+        var start = userAgent.indexOf("5.0 (") + 19;
+        var end = userAgent.indexOf(") Apple");
+        if (start > 18 && end > start) {
+            return userAgent.substring(start, end).replace("layStation 4/", "").trim();
+        }
+        return "";
+    }
+    function fwNumber(fwString) {
+        var num = parseFloat(fwString);
+        return isNaN(num) ? 0 : num;
+    }
+    function chainsForFw(fwNum) {
+        var list = [];
+        for (var i = 0; i < CHAINS.length; i++) {
+            if (fwNum >= CHAINS[i].min && fwNum <= CHAINS[i].max) list.push(CHAINS[i]);
+        }
+        list.sort(function (a, b) {
+            function rank(c) {
+                var r = 0;
+                if (c.isDefault && c.prefMin !== undefined && fwNum >= c.prefMin && fwNum <= c.prefMax) r = 2;
+                else if (c.isDefault) r = 1;
+                return -r;
+            }
+            return rank(a) - rank(b);
+        });
+        return list;
+    }
+    function defaultChainForFw(fwNum) {
+        for (var i = 0; i < CHAINS.length; i++) {
+            var c = CHAINS[i];
+            if (c.isDefault && c.prefMin !== undefined && fwNum >= c.prefMin && fwNum <= c.prefMax) return c;
+        }
+        var list = chainsForFw(fwNum);
+        return list.length ? list[0] : null;
+    }
+    function isGoldHENVersionAllowed(key, fwNum) {
+        if (fwNum >= 14.05) return key === GOLDHEN_DEFAULT || key === "GHv2.4b18.13" || key === "GHv2.4b18.14" || key === "GHv2.4b19";
+        if (fwNum > 13.00) return key === GOLDHEN_DEFAULT || key === "GHv2.4b18.12" || key === "GHv2.4b18.13" || key === "GHv2.4b18.14" || key === "GHv2.4b19";
+        if (fwNum >= 6.00 && fwNum <= 6.70) return key === GOLDHEN_DEFAULT || key === "GHv2.4b19";
+        if (fwNum < 5.05) return false;
+        return true;
+    }
+    function versionLabel(file) {
+        if (!file) return "";
+        var base = file.split("/").pop().replace(/\.(bin|elf)$/i, "");
+        var label = base.replace(/[_-]+/g, " ").trim();
+        label = label.replace(/^goldhen/i, "GoldHEN").replace(/^nexhen/i, "nexHEN");
+        label = label.replace(/v\s*/i, "v");
+        return label;
+    }
+    function goldhenKeyForFile(file) {
+        var base = file.split("/").pop();
+        var m = base.match(/(\d+\.\d+b\d+(?:\.\d+)?)/);
+        return m ? "GHv" + m[1] : null;
+    }
+    function renderHenCards() {
+        var wrap = $("bb-hen-cards");
+        wrap.innerHTML = "";
+        var fwNum = fwNumber(state.fwString);
+        var order = ["goldhen", "nexhen"];
+        for (var i = 0; i < order.length; i++) {
+            (function (henKey) {
+                var meta = HENS[henKey];
+                var count = state.catalog[henKey].length;
+                var card = el("button", "card");
+                card.type = "button";
+                card.appendChild(el("span", "card-name", meta.name));
+                var metaText = meta.meta;
+                if (fwNum > 0) {
+                    if (henKey === "goldhen" && (fwNum < 5.05 || fwNum > 14.05)) metaText = "GoldHEN does not support this firmware";
+                    if (henKey === "nexhen" && (fwNum < 4.74 || fwNum > 14.05)) metaText = "nexHEN does not support this firmware";
+                }
+                card.appendChild(el("span", "card-meta", metaText + (count ? " \u00b7 " + count + " version" + (count === 1 ? "" : "s") + " found" : "")));
+                if (state.hen === henKey) card.className += " on";
+                card.onclick = function () {
+                    if (state.busy) return;
+                    state.hen = henKey;
+                    state.selectedVersion = null;
+                    renderHenCards();
+                    renderVersions();
+                };
+                wrap.appendChild(card);
+            })(order[i]);
+        }
+    }
+    function renderVersions() {
+        var wrap = $("bb-ver-list");
+        wrap.innerHTML = "";
+        var files = state.catalog[state.hen] || [];
+        var fwNum = fwNumber(state.fwString);
+        $("bb-ver-title").childNodes[0].nodeValue = HENS[state.hen].name + " Versions ";
+        if (!files.length) {
+            wrap.appendChild(el("div", "empty", "No payload files found in " + HENS[state.hen].folder + "/. Drop .bin files there (or edit payloads/manifest.json) and press Refresh list."));
+            updateRunButton();
+            return;
+        }
+        for (var i = 0; i < files.length; i++) {
+            (function (file) {
+                var label = versionLabel(file);
+                var blocked = false;
+                var reason = "";
+                if (state.hen === "goldhen") {
+                    var key = goldhenKeyForFile(file);
+                    if (fwNum > 0 && key && !isGoldHENVersionAllowed(key, fwNum)) {
+                        blocked = true;
+                        reason = "not supported on this firmware";
+                    }
+                }
+                var row = el("button", "row");
+                row.type = "button";
+                var main = el("span", "row-main");
+                main.appendChild(el("span", "row-name", label));
+                main.appendChild(el("span", "row-meta", file));
+                row.appendChild(main);
+                if (state.selectedVersion === file) {
+                    row.className += " on";
+                    row.appendChild(el("span", "row-tag", "SELECTED"));
+                } else if (blocked) {
+                    row.appendChild(el("span", "row-tag", reason.toUpperCase()));
+                }
+                row.onclick = function () {
+                    if (state.busy || blocked) return;
+                    state.selectedVersion = file;
+                    renderVersions();
+                    prefetchSelected();
+                };
+                wrap.appendChild(row);
+            })(files[i]);
+        }
+        updateRunButton();
+    }
+    function renderChains() {
+        var wrap = $("bb-chain-list");
+        wrap.innerHTML = "";
+        var fwNum = fwNumber(state.fwString);
+        var list = chainsForFw(fwNum);
+        if (!state.chainId && list.length) state.chainId = list[0].id;
+        if (!list.length) {
+            wrap.appendChild(el("div", "empty", "No exploit chain covers this firmware."));
+            updateRunButton();
+            return;
+        }
+        for (var i = 0; i < list.length; i++) {
+            (function (chain) {
+                var row = el("button", "row");
+                row.type = "button";
+                var main = el("span", "row-main");
+                main.appendChild(el("span", "row-name", chain.label));
+                main.appendChild(el("span", "row-meta", "Firmware " + chain.min.toFixed(2) + " to " + chain.max.toFixed(2)));
+                row.appendChild(main);
+                if (state.chainId === chain.id) {
+                    row.className += " on";
+                    row.appendChild(el("span", "row-tag", "SELECTED"));
+                }
+                if (chain.isDefault && chain.prefMin !== undefined && fwNum >= chain.prefMin && fwNum <= chain.prefMax) {
+                    var tag = el("span", "tag-default", "recommended");
+                    row.insertBefore(tag, row.lastChild);
+                }
+                row.onclick = function () {
+                    if (state.busy) return;
+                    state.chainId = chain.id;
+                    renderChains();
+                };
+                wrap.appendChild(row);
+            })(list[i]);
+        }
+        updateRunButton();
+    }
+    function updateRunButton() {
+        var btn = $("bb-run-btn");
+        var fwNum = fwNumber(state.fwString);
+        var henOk = fwNum === 0 || (state.hen === "nexhen" ? (fwNum >= 4.74 && fwNum <= 14.05) : (fwNum >= 5.05 && fwNum <= 14.05));
+        var chainOk = chainsForFw(fwNum).length > 0;
+        var files = state.catalog[state.hen] || [];
+        var versionOk = files.length === 0 || !!state.selectedVersion;
+        btn.disabled = state.busy || !henOk || !chainOk || !versionOk;
+        var notes = [];
+        if (fwNum > 0 && !henOk) notes.push("The selected HEN does not support firmware " + state.fwString);
+        if (fwNum > 0 && !chainOk) notes.push("No browser exploit chain covers firmware " + state.fwString);
+        if (!versionOk) notes.push("Pick a version above");
+        $("bb-home-note").innerHTML = notes.length ? notes.join(". ") + "." : "Tip: the exploit loads faster on the second run because the files are already in the browser cache.";
+    }
+    function parseListing(html, baseUrl) {
+        var found = [];
+        var re = /href\s*=\s*"([^"]+\.(?:bin|elf))"/gi;
+        var m;
+        while ((m = re.exec(html)) !== null) {
+            var href = m[1];
+            if (/^https?:/i.test(href)) continue;
+            var file = href.split("/").pop();
+            if (file && /\.(bin|elf)$/i.test(file)) found.push(file);
+        }
+        return found;
+    }
+    function fetchFolder(path, onDone) {
+        var req = new XMLHttpRequest();
+        req.open("GET", path, true);
+        req.timeout = 6000;
+        req.onload = function () {
+            if (req.status !== 200 || !req.responseText) { onDone(null); return; }
+            var ct = req.getResponseHeader("Content-Type") || "";
+            if (ct.indexOf("json") !== -1) { onDone(null); return; }
+            var files = parseListing(req.responseText);
+            onDone(files.length ? files : null);
+        };
+        req.onerror = function () { onDone(null); };
+        req.ontimeout = function () { onDone(null); };
+        req.send();
+    }
+    function versionSortKey(name) {
+        var m = String(name).match(/(\d+)\.(\d+)(?:b(\d+)(?:\.(\d+))?)?/);
+        if (!m) return [0, 0, 0, 0];
+        return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3] || 0, 10), parseInt(m[4] || 0, 10)];
+    }
+    function sortCatalogFiles(cat, files) {
+        if (cat === "extras") return files.slice().sort();
+        return files.slice().sort(function (a, b) {
+            var ka = versionSortKey(a.split("/").pop());
+            var kb = versionSortKey(b.split("/").pop());
+            if (ka[0] !== kb[0]) return kb[0] - ka[0];
+            if (ka[1] !== kb[1]) return kb[1] - ka[1];
+            if (ka[2] !== kb[2]) return kb[2] - ka[2];
+            return kb[3] - ka[3];
+        });
+    }
+    function fetchManifest(onDone) {
+        var req = new XMLHttpRequest();
+        req.open("GET", "payloads/manifest.json", true);
+        req.timeout = 6000;
+        req.onload = function () {
+            if (req.status !== 200) { onDone(null); return; }
+            var data = null;
+            try { data = JSON.parse(req.responseText); } catch (e) { onDone(null); return; }
+            onDone(data);
+        };
+        req.onerror = function () { onDone(null); };
+        req.ontimeout = function () { onDone(null); };
+        req.send();
+    }
+    function refreshCatalog(onDone) {
+        fetchManifest(function (manifest) {
+            var base = { goldhen: [], nexhen: [], extras: [] };
+            if (manifest) {
+                var cats = ["goldhen", "nexhen", "extras"];
+                for (var c = 0; c < cats.length; c++) {
+                    var entries = manifest[cats[c]];
+                    if (Object.prototype.toString.call(entries) === "[object Array]") {
+                        for (var i = 0; i < entries.length; i++) {
+                            var entry = entries[i];
+                            var file = (typeof entry === "string") ? entry : (entry && entry.file);
+                            if (file) base[cats[c]].push(file);
+                        }
+                    }
+                }
+            }
+            var folders = { goldhen: "payloads/goldhen/", nexhen: "payloads/nexhen/", extras: "payloads/extras/" };
+            var pending = 3;
+            var cats2 = ["goldhen", "nexhen", "extras"];
+            function finish() {
+                pending--;
+                if (pending === 0) {
+                    state.catalog = base;
+                    state.selectedVersion = null;
+                    renderHenCards();
+                    renderVersions();
+                    renderChains();
+                    renderExtras();
+                    if (onDone) onDone();
+                }
+            }
+            for (var j = 0; j < cats2.length; j++) {
+                (function (cat) {
+                    fetchFolder(folders[cat], function (files) {
+                        if (files) {
+                            var prefixed = [];
+                            for (var k = 0; k < files.length; k++) prefixed.push(cat + "/" + files[k]);
+                            base[cat] = sortCatalogFiles(cat, prefixed);
+                        } else {
+                            base[cat] = sortCatalogFiles(cat, base[cat]);
+                        }
+                        finish();
+                    });
+                })(cats2[j]);
+            }
+        });
+    }
+    function prefetchSelected() {
+        if (!state.selectedVersion) return;
+        try {
+            var req = new XMLHttpRequest();
+            req.open("GET", HENS[state.hen].folder + "/" + state.selectedVersion.split("/").pop(), true);
+            req.responseType = "arraybuffer";
+            req.send();
+        } catch (e) {}
+    }
+    function prefetchChain(chain) {
+        var files = chainFiles(chain);
+        for (var i = 0; i < files.length; i++) {
+            (function (url) {
+                try {
+                    var req = new XMLHttpRequest();
+                    req.open("GET", url.split("?")[0], true);
+                    req.send();
+                } catch (e) {}
+            })(files[i]);
+        }
+    }
+    function chainFiles(chain) {
+        switch (chain.impl) {
+            case "bpfDoubleFree": return ["src/bpf-double-free/main.js"];
+            case "badhoist": return ["src/badhoist/672kexploit.js"];
+            case "cssfontface6xx": return ["src/cssfontface-afterglow-6xx/main.js"];
+            case "psfreeModular": return ["src/psfree-lapse/alert.mjs"];
+            case "psfreeBundle": return ["src/psfree-lapse/bundle.js"];
+            case "cssfontface": return ["src/cssfontface/main.js"];
+            case "slopkitLapse": return ["src/slopkit/chain_lapse.js"];
+            case "slopkitNetctrl": return ["src/slopkit/chain_poops.js"];
+            case "wobkot": return ["src/wobkot/main.js"];
+            case "relapse": return ["src/relapse/jb.js?v=10"];
+            case "slopkitAfterglow": return ["src/slopkit-afterglow/jb.js"];
+            case "blackpool": return ["src/slopkit-blackpool/main.js", "src/slopkit-blackpool/js/jb.js"];
+            case "exlpo": return ["src/exlpo/main.js"];
+        }
+        return [];
+    }
+    function getChainById(id) {
+        for (var i = 0; i < CHAINS.length; i++) if (CHAINS[i].id === id) return CHAINS[i];
+        return null;
+    }
+    function runChain(chain) {
+        switch (chain.impl) {
+            case "bpfDoubleFree":
+                return getScript("src/bpf-double-free/main.js", false).then(function () {
+                    if (typeof window.loadBpfDoubleFree === "function") return window.loadBpfDoubleFree();
+                });
+            case "badhoist":
+                return runBadhoist();
+            case "cssfontface6xx":
+                return getScript("src/cssfontface-afterglow-6xx/main.js", false);
+            case "psfreeModular":
+                return getScript("src/psfree-lapse/alert.mjs", true);
+            case "psfreeBundle":
+                return loadScript("src/psfree-lapse/bundle.js", false).then(function () {
+                    if (typeof window.doJailBreak === "function") window.doJailBreak();
+                    else log("Error: bundle entry doJailBreak not found", "red");
+                });
+            case "cssfontface":
+                storage.set("exploitChain", chain.id === "cssfontface_netctrl" ? "3" : "4");
+                return getScript("src/cssfontface/main.js", false).then(function () {
+                    if (typeof window.doCssFontFaceJailbreak === "function") return window.doCssFontFaceJailbreak();
+                });
+            case "slopkitLapse":
+                return getScript("src/slopkit/chain_lapse.js", true);
+            case "slopkitNetctrl":
+                return getScript("src/slopkit/chain_poops.js", true);
+            case "wobkot":
+                return getScript("src/wobkot/main.js", false);
+            case "relapse":
+                return getScript("src/relapse/jb.js?v=10", true);
+            case "slopkitAfterglow":
+                return getScript("src/slopkit-afterglow/jb.js", true);
+            case "blackpool":
+                return getScript("src/slopkit-blackpool/main.js", false).then(function () {
+                    return getScript("src/slopkit-blackpool/js/jb.js", true);
+                });
+            case "exlpo":
+                return getScript("src/exlpo/main.js", false).then(function () {
+                    if (typeof window.run === "function") window.run();
+                });
+        }
+        return Promise.reject(new Error("Unknown chain implementation"));
+    }
+    function runBadhoist() {
+        var jbNow = storage.session.getBoolean("jailbreakNow", false);
+        if (!jbNow) {
+            log("Phase 1 complete. Reloading the browser to continue...", "");
+            storage.session.set("jailbreakNow", "true");
+            setTimeout(function () { window.location.reload(); }, 800);
+            return Promise.resolve();
+        }
+        return waitForBadhoistEntrypoint().then(function (ready) {
+            if (!ready) {
+                storage.session.remove("jailbreakNow");
+                return Promise.reject(new Error("Bad Hoist entrypoint did not load. Reload and try again."));
+            }
+            return runBadhoistKernel();
+        });
+    }
+    function waitForBadhoistEntrypoint() {
+        return new Promise(function (resolve) {
+            var tries = 0;
+            function check() {
+                if (typeof window.entrypoint672_result === "number") { resolve(true); return; }
+                tries++;
+                if (tries > 60) { resolve(false); return; }
+                setTimeout(check, 50);
+            }
+            check();
+        });
+    }
+    function runBadhoistKernel() {
+        log("Checking Userland Exploit Status...");
+        if (window.entrypoint672_result < 1) {
+            return Promise.reject(new Error("Bad Hoist entrypoint failed. Reload and try again."));
+        }
+        log("Bad Hoist Entrypoint succeeded");
+        if (window.exploitsetup672_result < 1) {
+            return Promise.reject(new Error("Exploit setup failed. Refresh the page and run again."));
+        }
+        log("Exploit Setup complete");
+        log("Starting Kernel Exploit...");
+        return sleep(200).then(function () {
+            return loadScript("src/badhoist/672kexploit.js", false);
+        }).then(function () {
+            var result = window.KernelExploit672();
+            var payloadPath = storage.session.getString("payload_path", "");
+            var isElf = isPayloadElf(payloadPath);
+            var injectionPath = payloadPath;
+            if (result === 0 || result === 91 || result === 179) {
+                if (result === 179) log("Already jailbroken, skipping kernel stage", "green");
+                else log("Kernel exploit succeeded", "green");
+                return probeElfLoader().then(function (elfOk) {
+                    if (isElf && !elfOk) injectionPath = "includes/payloads/Bins/elfldr.bin";
+                    log("Injecting payload: " + injectionPath);
+                    window.getPayload672(injectionPath);
+                    return sleep(1000);
+                }).then(function () {
+                    if (isElf) {
+                        return probeElfLoader().then(function (elfOk) {
+                            if (elfOk) Loadpayloadlocal(payloadPath, getPayloadName(payloadPath), "jailbreak");
+                            else log("Error: failed to connect to elfldr on port 9021", "red");
+                        });
+                    }
+                }).then(function () {
+                    log("Bad Hoist by Fire30, 6.7x Kernel Exploit by Sleirsgoevy", "");
+                    jailbreakSuccess();
+                });
+            }
+            storage.session.remove("jailbreakNow");
+            return Promise.reject(new Error("Kernel exploit failed. Restart the console and try again."));
+        });
+    }
+    function startRun() {
+        if (state.busy) return;
+        var fwNum = fwNumber(state.fwString);
+        var chain = getChainById(state.chainId) || defaultChainForFw(fwNum);
+        if (!chain) { alert("No exploit chain covers this firmware."); return; }
+        var files = state.catalog[state.hen] || [];
+        var versionFile = state.selectedVersion || (files.length === 1 ? files[0] : null);
+        if (!versionFile) { alert("Pick a " + HENS[state.hen].name + " version first."); return; }
+        state.selectedVersion = versionFile;
+        state.busy = true;
+        state.jbDone = false;
+        state.runStartedAt = Date.now();
+        storage.session.set("payload_path", HENS[state.hen].folder + "/" + versionFile.split("/").pop());
+        storage.session.set("bb_hen", state.hen);
+        storage.session.set("bb_version", versionFile);
+        storage.session.remove("bb_retry_pending");
+        updateJbStats(1, -1);
+        showScreen("bb-screen-run");
+        $("bb-run-title").textContent = "Running " + HENS[state.hen].name;
+        $("bb-retry-btn").className = "btn bb-hide";
+        ui.consoleElement.textContent = "";
+        user.clearLog = false;
+        setRunStatus("Loading exploit chain: " + chain.label);
+        log("BreadBox: firmware " + state.fwString + " / " + HENS[state.hen].name + " " + versionLabel(versionFile) + " / chain " + chain.label);
+        log("Payload: " + storage.session.getString("payload_path", ""));
+        prefetchSelected();
+        startWatchdog();
+        runChain(chain).catch(function (err) {
+            var reason = err && err.message ? err.message : "The exploit chain could not be started";
+            log("Chain error: " + reason, "red");
+            setRunFailed(reason);
+        });
+    }
+    function startWatchdog() {
+        stopWatchdog();
+        watchdogTimer = setInterval(function () {
+            if (state.jbDone || !state.busy) { stopWatchdog(); return; }
+            if (Date.now() - state.runStartedAt > 480000) {
+                setRunFailed("The chain stopped responding. Reload the browser and try again.");
+                return;
+            }
+            var bodyCls = " " + document.body.className + " ";
+            if (bodyCls.indexOf(" done ") !== -1) { jailbreakSuccess("Chain reported success"); stopWatchdog(); return; }
+            if (bodyCls.indexOf(" fail ") !== -1) { setRunFailed("The chain reported a failure"); return; }
+            var stateEl = $("state");
+            var stText = stateEl.textContent || "";
+            var stCls = " " + stateEl.className + " ";
+            if (stCls.indexOf(" ok ") !== -1 && (stText.indexOf("ALL DONE") !== -1 || stText.indexOf("NO REBOOT NEEDED") !== -1 || stText.indexOf("ALREADY JAILBROKEN") !== -1)) {
+                jailbreakSuccess(stText); stopWatchdog(); return;
+            }
+            if (stCls.indexOf(" bad ") !== -1 || stText.indexOf("REBOOT THE CONSOLE") !== -1 || stText.indexOf("REBOOT NOW") !== -1 || stText.indexOf("REBOOT NEEDED") !== -1) {
+                setRunFailed(stText || "The chain reported a failure"); return;
+            }
+            var msgsEl = $("msgs");
+            var msgsText = msgsEl ? (msgsEl.textContent || "") : "";
+            if (msgsText.indexOf("Loaded") !== -1 || msgsText.indexOf("Already") !== -1) { jailbreakSuccess(); stopWatchdog(); return; }
+            var hdrSt = $("hdr-st");
+            if (hdrSt && hdrSt.textContent === "DONE") { jailbreakSuccess(); stopWatchdog(); return; }
+            if (hdrSt && hdrSt.textContent === "FAIL") { setRunFailed("The 14.05 chain reported a failure"); return; }
+            var tail = ui.consoleElement.textContent.slice(-1500);
+            if (tail.indexOf("PAYLOAD-RUNNING") !== -1 || tail.indexOf("Payload Loaded") !== -1 || tail.indexOf("enabler running") !== -1) {
+                jailbreakSuccess(); stopWatchdog();
+            }
+        }, 1000);
+    }
+    function stopWatchdog() {
+        if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
+    }
+    function abortRun() {
+        stopWatchdog();
+        if (!state.busy) { showScreen("bb-screen-home"); return; }
+        state.busy = false;
+        storage.session.remove("payload_path");
+        storage.session.remove("jailbreakNow");
+        storage.session.remove("bb_retry_pending");
+        showScreen("bb-screen-home");
+    }
+    function renderExtras() {
+        var wrap = $("bb-extras-list");
+        wrap.innerHTML = "";
+        var files = state.catalog.extras || [];
+        if (!files.length) {
+            wrap.appendChild(el("div", "empty", "No payload tools found in payloads/extras/."));
+            return;
+        }
+        for (var i = 0; i < files.length; i++) {
+            (function (file) {
+                var row = el("button", "row");
+                row.type = "button";
+                var main = el("span", "row-main");
+                main.appendChild(el("span", "row-name", versionLabel(file)));
+                main.appendChild(el("span", "row-meta", file.split("/").pop()));
+                row.appendChild(main);
+                row.onclick = function () {
+                    if (state.busy) return;
+                    state.busy = true;
+                    var fileName = file.split("/").pop();
+                    log("=== Sending " + fileName + " ===", "");
+                    setRunStatus("Sending " + fileName);
+                    Loadpayloadlocal("payloads/" + file, fileName, "extras", false, null);
+                    setTimeout(function () {
+                        state.busy = false;
+                        setRunStatus("Ready. If nothing happened, the HEN payload loader is not reachable (is the HEN running?)");
+                    }, 7000);
+                };
+                wrap.appendChild(row);
+            })(files[i]);
+        }
+    }
+    function renderFwPanel() {
+        var panel = $("bb-fw-panel");
+        var banner = $("bb-dev-banner");
+        if (state.isPS4) { hide(panel); hide(banner); return; }
+        show(panel);
+        show(banner);
+        var sel = $("bb-fw-select");
+        sel.innerHTML = "";
+        var known = ["5.05", "5.07", "6.00", "6.20", "6.50", "6.70", "6.72", "7.00", "7.02", "7.50", "7.51", "7.55", "8.00", "8.03", "8.50", "8.52", "9.00", "9.03", "9.04", "9.50", "9.51", "9.60", "10.00", "10.01", "10.50", "11.00", "11.02", "12.00", "12.02", "12.50", "12.52", "13.00", "13.02", "13.04", "13.50", "13.52", "14.00", "14.02", "14.04", "14.05"];
+        for (var i = 0; i < known.length; i++) {
+            var opt = document.createElement("option");
+            opt.value = known[i];
+            opt.textContent = "Firmware " + known[i];
+            sel.appendChild(opt);
+        }
+        sel.onchange = function () { applyFirmware(sel.value, false); };
+    }
+    function applyFirmware(fwString, persist) {
+        state.fwString = fwString;
+        var sel = $("bb-fw-select");
+        if (sel) {
+            for (var i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].value === fwString) { sel.value = fwString; break; }
+            }
+        }
+        $("bb-fw-value").textContent = fwString || "--";
+        user.ps4Fw = fwString;
+        state.chainId = null;
+        renderHenCards();
+        renderVersions();
+        renderChains();
+        var fwNum = fwNumber(fwString);
+        var list = chainsForFw(fwNum);
+        var chip = $("bb-fw-chip");
+        chip.className = "chip " + (list.length ? "chip-ok" : "chip-warn");
+        if (!state.isPS4) return;
+        if (persist) storage.set("bb_last_fw", fwString);
+        prefetchChain(defaultChainForFw(fwNum) || list[0]);
+    }
+    function boot() {
+        ui.consoleElement = $("console");
+        ui.debugConsoleElement = $("DebugConsole");
+        ui.exploitState = $("state");
+        $("bb-about-ua").textContent = navigator.userAgent;
+        $("bb-about-credits").textContent = "PSFree and Lapse by abc. SlopKit, Relapse by Raw Game. Afterglow by well0nez and contributors. CSSFontFace by Nathan Fargo and ufm42. Wobkot and CSSFontFace ports by ufm42. NetCtrl (Poops) by TheFlow. Bad Hoist by Fire30 with the 6.7x kernel exploit by sleirsgoevy. BPF Double Free by qwertyoruiopz. Blackpool by saudid0s and Mansour. EXLPO based on the 14.05 jailbreak by Mansour. GoldHEN by SiSTRo. nexHEN by ItsJokerZz. Payload tools by their respective developers. Chains bundled from the WebKitty project by ArabPixel and contributors.";
+        renderStats();
+        var ua = detectFirmware();
+        state.isPS4 = navigator.userAgent.indexOf("PlayStation 4") !== -1;
+        devMode = !state.isPS4;
+        window.devMode = devMode;
+        var detected = ua || "";
+        var savedFw = storage.getString("bb_last_fw", "");
+        if (state.isPS4) {
+            applyFirmware(detected, true);
+        } else {
+            renderFwPanel();
+            applyFirmware(savedFw || "9.00", false);
+        }
+        var bootFwNum = fwNumber(state.fwString);
+        if (bootFwNum >= 6.70 && bootFwNum <= 6.72) injectBadhoistEntrypoint();
+        $("bb-opt-retry").checked = storage.getBoolean("bb_opt_retry", false);
+        $("bb-opt-reload").checked = storage.getBoolean("bb_opt_reload", false);
+        $("bb-opt-retry").onchange = function () { storage.set("bb_opt_retry", this.checked ? "1" : "0"); };
+        $("bb-opt-reload").onchange = function () { storage.set("bb_opt_reload", this.checked ? "1" : "0"); };
+        $("bb-run-btn").onclick = startRun;
+        $("bb-abort-btn").onclick = abortRun;
+        $("bb-retry-btn").onclick = function () {
+            hide($("bb-retry-btn"));
+            startRun();
+        };
+        $("bb-extras-btn").onclick = function () { showScreen("bb-screen-extras"); };
+        $("bb-extras-back-btn").onclick = function () { showScreen(state.jbDone ? "bb-screen-done" : "bb-screen-home"); };
+        $("bb-done-extras-btn").onclick = function () { showScreen("bb-screen-extras"); };
+        $("bb-done-home-btn").onclick = function () { showScreen("bb-screen-home"); };
+        $("bb-done-reload-btn").onclick = function () { window.location.reload(); };
+        $("bb-refresh-btn").onclick = function () {
+            $("bb-refresh-btn").disabled = true;
+            refreshCatalog(function () { $("bb-refresh-btn").disabled = false; });
+        };
+        $("bb-about-btn").onclick = function () { showScreen("bb-screen-about"); };
+        $("bb-about-back-btn").onclick = function () { showScreen("bb-screen-home"); };
+        window.addEventListener("error", function (event) {
+            var msg = event && (event.message || (event.error && event.error.message)) || "Unknown error";
+            var loc = event && event.filename ? " (" + event.filename.split("/").pop() + (event.lineno ? ":" + event.lineno : "") + ")" : "";
+            log("[error] " + msg + loc, "red");
+        });
+        window.addEventListener("unhandledrejection", function (event) {
+            var reason = event && event.reason;
+            var msg = reason && reason.message ? reason.message : String(reason);
+            log("[error] " + msg, "red");
+        });
+        refreshCatalog(function () {
+            var autoResume = false;
+            var fwNum = fwNumber(state.fwString);
+            if (fwNum >= 6.70 && fwNum <= 6.72) {
+                autoResume = storage.session.getBoolean("jailbreakNow", false);
+            }
+            var retryPending = storage.session.getBoolean("bb_retry_pending", false);
+            if (retryPending) {
+                state.retryCount = storage.session.getNumber("bb_retry", 1);
+                storage.session.remove("bb_retry_pending");
+                autoResume = true;
+            }
+            if (autoResume) {
+                state.hen = storage.session.getString("bb_hen", state.hen);
+                var savedVersion = storage.session.getString("bb_version", "");
+                if (savedVersion && state.catalog[state.hen].indexOf(savedVersion) !== -1) state.selectedVersion = savedVersion;
+                startRun();
+            } else {
+                showScreen("bb-screen-home");
+            }
+        });
+    }
+    function injectBadhoistEntrypoint() {
+        var gs = document.createElement("script");
+        gs.src = "src/badhoist/672entrypoint.js";
+        gs.async = false;
+        gs.onerror = function () { log("[error] Bad Hoist entrypoint could not be loaded", "red"); };
+        document.body.appendChild(gs);
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+    } else {
+        boot();
+    }
+})();
+</script>
+</body>
+</html>

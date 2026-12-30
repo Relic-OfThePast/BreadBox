@@ -1,0 +1,43 @@
+{
+  "goldhen": [
+    "goldhen/goldhen_v2.4b19.3.bin",
+    "goldhen/goldhen_v2.4b19.bin",
+    "goldhen/goldhen_v2.4b18.14.bin",
+    "goldhen/goldhen_v2.4b18.13.bin",
+    "goldhen/goldhen_v2.4b18.12.bin",
+    "goldhen/goldhen_v2.4b18.10.bin"
+  ],
+  "nexhen": [
+    "nexhen/nexHEN_v1.50.bin",
+    "nexhen/nexHEN_v1.10.bin",
+    "nexhen/nexHEN_v1.05.bin",
+    "nexhen/nexHEN_v1.00.bin"
+  ],
+  "extras": [
+    "extras/WebRTE.bin",
+    "extras/db-rebuilder-v0.2.bin",
+    "extras/elfldr.bin",
+    "extras/elfldr.elf",
+    "extras/np-fake-signin-ps4.elf",
+    "extras/ps4-app-dumper.bin",
+    "extras/ps4-app2usb.bin",
+    "extras/ps4-backup.bin",
+    "extras/ps4-disable-aslr.bin",
+    "extras/ps4-disable-updates.bin",
+    "extras/ps4-enable-updates.bin",
+    "extras/ps4-exit-idu.bin",
+    "extras/ps4-fan-threshold60.bin",
+    "extras/ps4-fan-threshold70.bin",
+    "extras/ps4-fan-threshold80.bin",
+    "extras/ps4-fan-threshold85.bin",
+    "extras/ps4-ftp.bin",
+    "extras/ps4-history-blocker.bin",
+    "extras/ps4-kernel-dumper.bin",
+    "extras/ps4-module-dumper.bin",
+    "extras/ps4-permanent-uart.bin",
+    "extras/ps4-pup-decrypt.bin",
+    "extras/ps4-restore.bin",
+    "extras/ps4-rif-renamer.bin",
+    "extras/ps4debug-ng_v1.3.4.bin"
+  ]
+}
